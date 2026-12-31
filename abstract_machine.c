@@ -16,7 +16,7 @@ void printIOCounters(const char *operationName) {
 }
 
 // mode: 'N' (new file), 'E' (existing file)
-void open(AbstractFile *F, const char *filename, char mode, int blockSize) {
+void open(file *F, const char *filename, char mode, int blockSize) {
     F->blockSize = blockSize;
 
     if (mode == 'N' || mode == 'n') {
@@ -38,7 +38,7 @@ void open(AbstractFile *F, const char *filename, char mode, int blockSize) {
     }
 }
 
-void close(AbstractFile *F) {
+void close(file *F) {
     if (F->fp != NULL) {
         fseek(F->fp, 0, SEEK_SET);
         fwrite(&(F->header), sizeof(TypeHeader), 1, F->fp);
@@ -48,7 +48,7 @@ void close(AbstractFile *F) {
 }
 
 // Block numbering starts at 1: blocks 1, 2, ..., n
-void readBlock(AbstractFile *F, int i, void *buf) {
+void readBlock(file *F, int i, void *buf) {
     if (F->fp != NULL && i >= 1 && i <= F->header.nblk) {
         long offset = sizeof(TypeHeader) + (long)(i - 1) * F->blockSize;
         fseek(F->fp, offset, SEEK_SET);
@@ -57,7 +57,7 @@ void readBlock(AbstractFile *F, int i, void *buf) {
     }
 }
 
-void writeBlock(AbstractFile *F, int i, const void *buf) {
+void writeBlock(file *F, int i, const void *buf) {
     if (F->fp != NULL && i >= 1) {
         long offset = sizeof(TypeHeader) + (long)(i - 1) * F->blockSize;
         fseek(F->fp, offset, SEEK_SET);
@@ -68,18 +68,18 @@ void writeBlock(AbstractFile *F, int i, const void *buf) {
 }
 
 // i = 1 -> nblk, i = 2 -> nrec
-int getHeader(AbstractFile *F, int i) {
+int getHeader(file  *F, int i) {
     if (i == 1) return F->header.nblk;
     if (i == 2) return F->header.nrec;
     return -1;
 }
 
-void setHeader(AbstractFile *F, int i, int v) {
+void setHeader(file *F, int i, int v) {
     if (i == 1) F->header.nblk = v;
     else if (i == 2) F->header.nrec = v;
 }
 
-int allocBlock(AbstractFile *F) {
+int allocBlock(file *F) {
     int newBlockNum = F->header.nblk + 1;
     F->header.nblk = newBlockNum;
 
