@@ -1,8 +1,6 @@
 #ifndef STATIONS_H
 #define STATIONS_H
 
-#include <stdio.h>
-#include <stdlib.h>
 #include "abstract_machine.h"
 
 
