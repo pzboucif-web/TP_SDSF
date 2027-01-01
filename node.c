@@ -120,7 +120,7 @@ int nodeAlloc(file *f)
     }
 
     int b = allocBlock(f);
-    if (b < 0)
+    if (b <= IDX_META_BLOCK)
         idxERR("block allocation", b);
     return b;
 }
