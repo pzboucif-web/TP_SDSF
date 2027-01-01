@@ -26,10 +26,10 @@ void resetIOCounters(void);
 void printIOCounters(const char *operationName);
 
 // Abstract machine operations studied in the course
-void open(file *F, const char *filename, char mode, int blockSize);
-void close(file *F);
-void readBlock(file *F, int i, void *buf);
-void writeBlock(file *F, int i, const void *buf);
+int open(file *F, const char *filename, char mode, int blockSize);
+int close(file *F);
+int readBlock(file *F, int i, void *buf);
+int writeBlock(file *F, int i, const void *buf);
 int getHeader(file *F, int i);
 void setHeader(file *F, int i, int v);
 int allocBlock(file *F);
