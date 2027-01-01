@@ -29,16 +29,6 @@ typedef struct {
     int slot;                        // Position in data block
 } Entry;
 
-typedef struct {
-    char name[NAME_LEN];    /* Clé principale : nom de l'abonné */
-    char phone[PHONE_LEN];  /* Sous-clé unique en cas d'homonymes */
-    int  blk;               /* Numéro de bloc dans Subscribers (LOVnS) */
-    int  slot;              /* Décalage / position dans le bloc */
-} PbpEntry;
-
-typedef struct {
-    char prefix[NAME_LEN];  /* Plus court préfixe séparateur */
-} PbpSep;
 
 /* 
    Index metadata is Stored in the first block of the index file
@@ -59,17 +49,6 @@ typedef struct {
     int child[MAXK + 1];               // Child block numbers
 } Node;
 
-/*  
-    Prefix B+ tree node
-*/
-typedef struct {
-    int leaf;                       /* 1 = feuille, 0 = nœud interne */
-    int n;                          /* Nombre d'éléments utilisés */
-    int next;                       /* Chaînage des feuilles (0 si fin) */
-    PbpEntry e[PBP_MAX];            /* Rempli si leaf == 1 */
-    PbpSep   sep[PBP_MAX];          /* Rempli si leaf == 0 */
-    int      child[PBP_MAX + 1];    /* Fils (si leaf == 0) */
-} PbpNode;
 
 #if MAXK < 5
 #error Insufficient node capacity
@@ -102,7 +81,32 @@ int bpUpdate(file *f, Entry k);
 int bpFind(file *f, const char *phone, long long sub, Entry *out);
 void bpScan(file *f, const char *phone, EntryVisit v, void *ctx);
 
-// Prefix B+ tree operations
+
+
+
+
+//============= Prefix B+ tree =============
+
+typedef struct {
+    char name[NAME_LEN];    /* Clé principale : nom de l'abonné */
+    char phone[PHONE_LEN];  /* Sous-clé unique en cas d'homonymes */
+    int  blk;               /* Numéro de bloc dans Subscribers (LOVnS) */
+    int  slot;              /* Décalage / position dans le bloc */
+} PbpEntry;
+
+typedef struct {
+    char prefix[NAME_LEN];  /* Plus court préfixe séparateur */
+} PbpSep;
+
+typedef struct {
+    int leaf;                       /* 1 = feuille, 0 = nœud interne */
+    int n;                          /* Nombre d'éléments utilisés */
+    int next;                       /* Chaînage des feuilles (0 si fin) */
+    PbpEntry e[PBP_MAX];            /* Rempli si leaf == 1 */
+    PbpSep   sep[PBP_MAX];          /* Rempli si leaf == 0 */
+    int      child[PBP_MAX + 1];    /* Fils (si leaf == 0) */
+} PbpNode;
+
 typedef void (*PbpVisit)(const PbpEntry *e, void *ctx);
 int  pbpOpen(file *f, const char *name, int reset);
 void pbpNodeRead(file *f, int b, PbpNode *x);
@@ -115,6 +119,37 @@ void pbpScan(file *f, const char *name, PbpVisit v, void *ctx);
 int  pbpInsert(file *f, const char *name, const char *phone, int blk, int slot);
 int  pbpUpdate(file *f, const char *name, const char *phone, int blk, int slot);
 int  pbpDelete(file *f, const char *name, const char *phone);
+
+// ==================== Idx1_num ==================== 
+
+#ifndef PHONE_LEN
+#define PHONE_LEN 11 /* 10 chiffres + '\0' */
+#endif
+
+typedef struct {
+    char key[PHONE_LEN]; /* Plus grand phoneNum du bloc (maxKey) */
+    int  blk;            /* Numero du bloc dans le fichier Subscribers */
+} Idx1Entry;
+
+typedef struct {
+    Idx1Entry *tab;      /* Tableau trie par ordre croissant sur 'key' */
+    int n;               /* Nombre d'entrees (blocs actuellement indexes) */
+    int cap;             /* Capacite allouee en memoire */
+} Idx1Table;
+
+/* Prototypes des fonctions (a implementer dans idx1_num.c ou subscribers.c) */
+void idx1Init(Idx1Table *idx);
+void idx1Free(Idx1Table *idx);
+
+int  idx1Save(const Idx1Table *idx, const char *filename);
+int  idx1Load(Idx1Table *idx, const char *filename);
+
+int  idx1FindBlock(const Idx1Table *idx, const char *phone);
+void idx1InsertOrUpdate(Idx1Table *idx, const char *key, int blk);
+void idx1RemoveBlock(Idx1Table *idx, int blk);
+
+
+
 
 void idxStats(file *f, int isBPlus, const char *title);
 
