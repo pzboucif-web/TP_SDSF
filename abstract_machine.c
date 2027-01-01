@@ -24,22 +24,24 @@ int open(file *F, const char *filename, char mode, int blockSize) {
 
     if (mode == 'N' || mode == 'n') {
         F->fp = fopen(filename, "wb+");
-        if (F->fp != NULL) {
-            F->header.nblk = 0;
-            F->header.nrec = 0;
-            if (fwrite(&(F->header), sizeof(TypeHeader), 1, F->fp) != 1) {
-                  fclose(F->fp);
-                  F->fp = NULL;
-                 return 0;
-                }
-
-            if (fflush(F->fp) != 0) {
+        if (F->fp == NULL){
+            return 0;
+        }
+        F->header.nblk = 0;
+        F->header.nrec = 0;
+        if (fwrite(&(F->header), sizeof(TypeHeader), 1, F->fp) != 1) {
             fclose(F->fp);
             F->fp = NULL;
             return 0;
-                }
+        }
+
+        if (fflush(F->fp) != 0) {
+            fclose(F->fp);
+            F->fp = NULL;
+            return 0;
+        }
         return 1;
-    }
+    
     } else if (mode == 'E' || mode == 'e') {
         F->fp = fopen(filename, "rb+");
     if (F->fp == NULL)
@@ -140,25 +142,16 @@ int allocBlock(file *F) {
     int newBlockNum = F->header.nblk + 1;
 
     unsigned char *emptyBuf = (unsigned char *)calloc(1, F->blockSize);
-    if (emptyBuf == NULL)
-        return -1;
+    if (emptyBuf == NULL) return -1;
 
-    long offset = sizeof(TypeHeader) + (long)(newBlockNum - 1) * F->blockSize;
-    if (fseek(F->fp, offset, SEEK_SET) != 0) {
-        free(emptyBuf);
-        return -1;
-    }
-    if (fwrite(emptyBuf, 1, F->blockSize, F->fp) != (size_t)F->blockSize) {
-        free(emptyBuf);
-        return -1;
-    }
-    if (fflush(F->fp) != 0) {
-        free(emptyBuf);
-        return -1;
-    }
+    setHeader(F, 1, newBlockNum); // Increment the block count
 
+   if (!writeBlock(F, newBlockNum, emptyBuf)) {
+    setHeader(F, 1, newBlockNum - 1);    // Decrement the block because write failed
     free(emptyBuf);
-    F->header.nblk = newBlockNum;
-    nbWrites--; 
+        return -1;
+    }
+    free(emptyBuf);
+    nbWrites--; // decrement the nbWrites counter because allocBlock should not count as a write operation
     return newBlockNum;
 }
