@@ -25,7 +25,7 @@ typedef struct {
 } Entry;
 
 /* 
-   Index metadata: Stored in the first block of the index file
+   Index metadata is Stored in the first block of the index file
 */
 typedef struct {
     int root;                         // Root node block nr
