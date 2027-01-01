@@ -1,7 +1,6 @@
 /* Communications: TnOF file + Idx2_num (B-tree on phoneNum). */
 #ifndef COMMUNICATION_H
 #define COMMUNICATION_H
-
 #include "abstract_machine.h"
 
 #define PHONE_LEN 11           // 10 chars + '\0' 
@@ -22,28 +21,23 @@ typedef struct {
     int nbComm;            
 } CommBlock;
 
-typedef struct { 
-    file data, idx; 
-    int nextID;
-} CommStore;
-
-int  commOpen(CommStore *s, int reset);
-void commClose(CommStore *s);
+int  commOpen(file *data, file *idx, int *nextID, int reset);
+void commClose(file *data, file *idx);
 
 // TnOF + Index operations 
 
-int  commStart(CommStore *s, const char *phone, const char *start);
-int  commFinish(CommStore *s, int comID, const char *end, char status);
-int  commPurge(CommStore *s, const char *cutoff);
-void commBulkLoad(CommStore *s, int n, char phones[][PHONE_LEN], int nphones);
+int  commStart(file *data, file *idx, int *nextID, const char *phone, const char *start);
+int  commFinish(file *data, int comID, const char *end, char status);
+int  commPurge(file *data, file *idx, const char *cutoff);
+void commBulkLoad(file *data, file *idx, int *nextID, int n, char phones[][PHONE_LEN], int nphones);
 
 // Search, traversal, display & stats
 
-int  commSearchByID(CommStore *s, int comID, int *blkOut, int *posOut, Communication *recOut);
-void commTraverse(CommStore *s, void (*fn)(const Communication *, void *), void *ctx);
+int  commSearchByID(file *data, int comID, int *blkOut, int *posOut, Communication *recOut);
+void commTraverse(file *data, void (*fn)(const Communication *, void *), void *ctx);
 void commPrint(const Communication *r, void *unused);
-void commStats(CommStore *s);
+void commStats(file *data);
 int  compareDTS(const char *d1, const char *d2);
 
-#endif /* COMMUNICATION_H */
+#endif 
 
