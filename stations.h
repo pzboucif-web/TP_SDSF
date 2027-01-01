@@ -5,7 +5,7 @@
 
 
 #define DEFAULT_LOAD 0.75
-#define MAX_ST 20 // Maximum number of stations per block
+#define MAX_ST 10 // Maximum number of stations per block
 typedef struct {
     int stID;
     int posX;

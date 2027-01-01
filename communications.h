@@ -2,6 +2,8 @@
 #ifndef COMMUNICATION_H
 #define COMMUNICATION_H
 
+#include "abstract_machine.h"
+
 #define PHONE_LEN 11           // 10 chars + '\0' 
 #define DTS_LEN    20          // "DD-MM-YYYY HH:MM:SS" + '\0' 
 #define MAX_COMM 10            // Max nr of communications per block

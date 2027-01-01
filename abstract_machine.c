@@ -86,6 +86,7 @@ int allocBlock(file *F) {
     unsigned char *emptyBuf = (unsigned char *)calloc(1, F->blockSize);
     writeBlock(F, newBlockNum, emptyBuf); // writeBlock increments nbWrites automatically
     free(emptyBuf);
+    nbWrites--; // Decrement because allocBlock should not count as a write operation
 
     return newBlockNum;
 }
