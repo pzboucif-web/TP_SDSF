@@ -1,7 +1,6 @@
 #include "abstract_machine.h"
 #include <string.h>
 
-// Definition and initialization of the global I/O counters
 int nbReads = 0;
 int nbWrites = 0;
 
@@ -47,7 +46,7 @@ void close(file *F) {
     }
 }
 
-// Block numbering starts at 1: blocks 1, 2, ..., n
+// Block numbering starts at 1
 void readBlock(file *F, int i, void *buf) {
     if (F->fp != NULL && i >= 1 && i <= F->header.nblk) {
         long offset = sizeof(TypeHeader) + (long)(i - 1) * F->blockSize;
