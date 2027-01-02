@@ -137,12 +137,18 @@ typedef struct {
     int cap;             /* Capacite allouee en memoire */
 } Idx1Table;
 
+#define IDX1_MAX_PER_BLK 64 // nb of entries of Idx1 per block 
+
+typedef struct {
+    int n;                               /* Nombre d'entrees dans ce bloc */
+    Idx1Entry tab[IDX1_MAX_PER_BLK];     /* Les entrees du bloc */
+} Idx1Block;
+
 /* Prototypes des fonctions (a implementer dans idx1_num.c ou subscribers.c) */
 void idx1Init(Idx1Table *idx);
 void idx1Free(Idx1Table *idx);
-
-int  idx1Save(const Idx1Table *idx, const char *filename);
-int  idx1Load(Idx1Table *idx, const char *filename);
+int  idx1Save(const Idx1Table *idx, file *f);
+int  idx1Load(Idx1Table *idx, file *f);
 
 int  idx1FindBlock(const Idx1Table *idx, const char *phone);
 void idx1InsertOrUpdate(Idx1Table *idx, const char *key, int blk);
